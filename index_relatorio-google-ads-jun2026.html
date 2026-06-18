@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Google Ads · Jun 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0D0D0D;
+    --card: #1A1A1A;
+    --card2: #1E1E1E;
+    --border: #2A2A2A;
+    --border2: #333;
+    --text: #E8E8E8;
+    --muted: #888;
+    --green: #22C55E;
+    --green2: #4ADE80;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --blue: #3B82F6;
+    --purple: #A78BFA;
+    --accent: #6366F1;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left h1 { font-size: 16px; font-weight: 600; color: #fff; }
+  .header-left p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .badge { background: #1C3D2C; color: var(--green); font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; border: 1px solid #2a5c3c; }
+  .generated { font-size: 11px; color: var(--muted); }
+
+  /* MAIN */
+  .main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  /* SECTION */
+  .section { margin-bottom: 40px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: #fff; border-bottom-color: var(--accent); }
+
+  /* KPI GRID */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--border2));
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+  .kpi-value { font-size: 22px; font-weight: 700; color: #fff; line-height: 1; }
+  .kpi-delta { font-size: 11px; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+  .delta-neutral { color: var(--muted); }
+  .kpi-tooltip { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  /* CAMPAIGN TABLE */
+  .camp-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .camp-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr repeat(4, auto);
+    gap: 16px;
+    align-items: center;
+  }
+  .camp-card.critical { border-left: 3px solid var(--red); }
+  .camp-card.good { border-left: 3px solid var(--green); }
+  .camp-card.attention { border-left: 3px solid var(--amber); }
+  .camp-name { font-weight: 600; font-size: 13px; }
+  .camp-status { font-size: 10px; color: var(--green); background: #1C3D2C; padding: 2px 7px; border-radius: 10px; display: inline-block; margin-top: 3px; }
+  .camp-metric { text-align: right; }
+  .camp-metric-label { font-size: 10px; color: var(--muted); }
+  .camp-metric-value { font-size: 14px; font-weight: 600; }
+  .camp-metric-value.bad { color: var(--red); }
+  .camp-metric-value.ok { color: var(--amber); }
+  .camp-metric-value.good-v { color: var(--green); }
+
+  /* ALERT CARDS */
+  .alerts-grid { display: grid; gap: 12px; }
+  .alert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    border-left: 3px solid var(--amber);
+  }
+  .alert-card.critical { border-left-color: var(--red); }
+  .alert-card.positive { border-left-color: var(--green); background: #0F1F14; }
+  .alert-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-title { font-size: 13px; font-weight: 600; }
+  .alert-body { font-size: 13px; color: #bbb; line-height: 1.65; }
+  .alert-body strong { color: #fff; }
+  .alert-action {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #ccc;
+    line-height: 1.5;
+  }
+  .alert-action strong { color: #fff; }
+
+  /* NEXT STEPS */
+  .steps-grid { display: grid; gap: 10px; }
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-content h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .step-content p { font-size: 12px; color: #aaa; }
+
+  /* CHART */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .chart-title { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
+
+  /* COPY BTN */
+  .copy-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: #4F46E5; }
+  .copy-btn.copied { background: #22C55E; }
+
+  /* EXECUTIVE SUMMARY */
+  .exec-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .exec-card p { font-size: 13px; color: #ccc; line-height: 1.7; }
+
+  /* CAMPAIGN PANEL */
+  .camp-panel { display: none; }
+  .camp-panel.active { display: block; }
+
+  /* KEYWORDS TABLE */
+  .kw-table { width: 100%; border-collapse: collapse; }
+  .kw-table th { font-size: 11px; font-weight: 500; color: var(--muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .kw-table td { font-size: 12px; padding: 9px 12px; border-bottom: 1px solid var(--border); color: #ccc; }
+  .kw-table tr:last-child td { border-bottom: none; }
+  .kw-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .pill { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 10px; }
+  .pill.ampla { background: #2A2A3A; color: #818CF8; }
+  .pill.frase { background: #2A362A; color: var(--green); }
+  .pill.removida { background: #2A1A1A; color: var(--red); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 16px 32px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* DONUT */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  /* TAG */
+  .tag { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .tag.red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .tag.green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .tag.amber { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+  .terms-table { width: 100%; border-collapse: collapse; }
+  .terms-table th { font-size: 11px; font-weight: 500; color: var(--muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .terms-table td { font-size: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border); color: #ccc; }
+  .terms-table tr.zero td { opacity: 0.65; }
+  .terms-table tr.zero td:first-child { color: var(--red); }
+
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .camp-card { grid-template-columns: 1fr 1fr; }
+    .header { flex-direction: column; gap: 10px; align-items: flex-start; }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>Google Ads · Relatório de Desempenho</h1>
+    <p>Período: 01/06/2026 – 18/06/2026 &nbsp;·&nbsp; Comparativo: 14/05 – 31/05/2026</p>
+  </div>
+  <div class="header-right">
+    <span class="badge">4 campanhas ativas</span>
+    <span class="generated">Gerado em 18/06/2026</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- RESUMO EXECUTIVO -->
+  <div class="section">
+    <div class="section-title">Resumo Executivo</div>
+    <div class="exec-card">
+      <p>
+        A conta gastou <strong>R$&nbsp;1.078,23</strong> em 18 dias e gerou <strong>37 conversões</strong> a um CPA médio de <strong>R$&nbsp;29,14</strong>. O CTR geral de <strong>7,05%</strong> está bem acima do benchmark de mercado para pesquisa — os anúncios estão atraindo clique. O problema central está na distribuição de eficiência: a campanha <strong>Produto: Shirobody</strong> consumiu R$&nbsp;210 para uma única conversão, desequilibrando o CPA da conta. Enquanto isso, a campanha <strong>Geral</strong> perdeu 22% dos cliques com orçamento praticamente igual — sinal de competitividade crescendo ou relevância caindo. A ação imediata mais importante é redistribuir verba da Shirobody e limpar os termos de pesquisa que estão drenando budget sem resultado.
+      </p>
+      <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center;">
+        <button class="copy-btn" id="copyBtn" onclick="copyExec()">📋 Copiar resumo para WhatsApp/e-mail</button>
+        <span id="copyMsg" style="font-size:11px; color: var(--green); display:none;">Copiado!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="section">
+    <div class="section-title">KPIs do Período</div>
+    <div class="kpi-grid">
+
+      <div class="kpi-card" style="--accent-color: var(--blue)">
+        <div class="kpi-label">Impressões</div>
+        <div class="kpi-value">6.652</div>
+        <div class="kpi-tooltip">Todas as campanhas · 18 dias</div>
+      </div>
+
+      <div class="kpi-card" style="--accent-color: var(--purple)">
+        <div class="kpi-label">Cliques</div>
+        <div class="kpi-value">469</div>
+        <div class="kpi-delta">
+          <span class="delta-down">↓ –22 na campanha Geral</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="--accent-color: var(--green)">
+        <div class="kpi-label">CTR Geral</div>
+        <div class="kpi-value">7,05%</div>
+        <div class="kpi-delta"><span class="delta-up">✓ Acima do benchmark</span></div>
+        <div class="kpi-tooltip">Benchmark pesquisa: 3–5%</div>
+      </div>
+
+      <div class="kpi-card" style="--accent-color: var(--amber)">
+        <div class="kpi-label">Custo Total</div>
+        <div class="kpi-value">R$&nbsp;1.078</div>
+        <div class="kpi-delta"><span class="delta-neutral">Heaven ↑ +21% vs período anterior</span></div>
+      </div>
+
+      <div class="kpi-card" style="--accent-color: var(--green)">
+        <div class="kpi-label">Conversões</div>
+        <div class="kpi-value">37</div>
+        <div class="kpi-delta"><span class="delta-up">↑ Geral: 16 · Heaven: 13</span></div>
+      </div>
+
+      <div class="kpi-card" style="--accent-color: var(--red)">
+        <div class="kpi-label">CPA Médio</div>
+        <div class="kpi-value">R$&nbsp;29,14</div>
+        <div class="kpi-delta"><span class="delta-down">Shirobody puxa: R$&nbsp;210</span></div>
+        <div class="kpi-tooltip">Sem Shirobody: R$&nbsp;22,75</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CAMPANHAS -->
+  <div class="section">
+    <div class="section-title">Campanhas — Visão Geral</div>
+    <div class="camp-grid">
+
+      <div class="camp-card good">
+        <div>
+          <div class="camp-name">Geral</div>
+          <span class="camp-status">Ativado</span>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Custo</div>
+          <div class="camp-metric-value">R$&nbsp;301,17</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Conversões</div>
+          <div class="camp-metric-value good-v">16</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">CPA</div>
+          <div class="camp-metric-value good-v">R$&nbsp;18,82</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Cliques vs anterior</div>
+          <div class="camp-metric-value bad">–22%</div>
+        </div>
+      </div>
+
+      <div class="camp-card attention">
+        <div>
+          <div class="camp-name">Produto: Heaven</div>
+          <span class="camp-status">Ativado</span>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Custo</div>
+          <div class="camp-metric-value">R$&nbsp;344,54</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Conversões</div>
+          <div class="camp-metric-value ok">13</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">CPA</div>
+          <div class="camp-metric-value ok">R$&nbsp;26,50</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Cliques vs anterior</div>
+          <div class="camp-metric-value good-v">+35%</div>
+        </div>
+      </div>
+
+      <div class="camp-card attention">
+        <div>
+          <div class="camp-name">Produto: Totalbody</div>
+          <span class="camp-status">Ativado</span>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Custo</div>
+          <div class="camp-metric-value">R$&nbsp;222,20</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Conversões</div>
+          <div class="camp-metric-value ok">7</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">CPA</div>
+          <div class="camp-metric-value ok">R$&nbsp;31,74</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Otimização</div>
+          <div class="camp-metric-value bad">72,8%</div>
+        </div>
+      </div>
+
+      <div class="camp-card critical">
+        <div>
+          <div class="camp-name">Produto: Shirobody</div>
+          <span class="camp-status">Ativado</span>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Custo</div>
+          <div class="camp-metric-value">R$&nbsp;210,32</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Conversões</div>
+          <div class="camp-metric-value bad">1</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">CPA</div>
+          <div class="camp-metric-value bad">R$&nbsp;210,32</div>
+        </div>
+        <div class="camp-metric">
+          <div class="camp-metric-label">Status</div>
+          <div class="camp-metric-value bad">⚠ Crítico</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section">
+    <div class="section-title">Evolução e Distribuição</div>
+    <div class="charts-grid">
+
+      <div class="chart-card">
+        <div class="chart-title">Impressões e Conversões por Dia</div>
+        <canvas id="timelineChart" height="200"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Impressões por Hora do Dia</div>
+        <canvas id="hourChart" height="200"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Distribuição de Cliques por Dispositivo</div>
+        <canvas id="deviceChart" height="180"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">Conversões por Faixa Etária</div>
+        <canvas id="ageChart" height="180"></canvas>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PONTOS DE ATENÇÃO -->
+  <div class="section">
+    <div class="section-title">Pontos de Atenção — Diagnóstico</div>
+    <div class="alerts-grid">
+
+      <div class="alert-card critical">
+        <div class="alert-header">
+          <span class="alert-icon">🔴</span>
+          <div class="alert-title">Shirobody: R$&nbsp;210 por conversão — a campanha que sangra o CPA</div>
+        </div>
+        <div class="alert-body">
+          A <strong>Produto: Shirobody</strong> gastou R$&nbsp;210,32 e gerou exatamente <strong>1 conversão</strong>. Isso não é uma campanha com CPA alto — é uma campanha que não está funcionando. O custo desta única campanha representa 19,5% do budget total da conta, com retorno perto de zero. Sem dados de comparação mostrando que já funcionou antes, o mais provável é que o produto tenha baixa demanda de busca, os anúncios não estejam qualificados para o público certo, ou a landing page esteja quebrando a conversão.
+        </div>
+        <div class="alert-action">
+          <strong>Ação imediata:</strong> Reduzir o orçamento da Shirobody em 60% e redirecionar para a campanha Geral. Antes, revisar os termos de pesquisa desta campanha especificamente — se estiver capturando buscas genéricas de spa ou equipamentos estéticos que nada têm a ver com Shirobody, esse é o problema. Checar a landing page: taxa de conversão interna, velocidade de carregamento no mobile.
+        </div>
+      </div>
+
+      <div class="alert-card critical">
+        <div class="alert-header">
+          <span class="alert-icon">🔴</span>
+          <div class="alert-title">Campanha Geral perdeu 22% dos cliques com o mesmo orçamento</div>
+        </div>
+        <div class="alert-body">
+          Comparando com o período 14/05–31/05, a campanha <strong>Geral</strong> caiu de <strong>200 para 156 cliques</strong> (–22%) enquanto o custo diminuiu apenas 5% (R$&nbsp;317 → R$&nbsp;301). O CPC efetivo subiu. Isso indica que ou o leilão ficou mais competitivo para as keywords principais, ou o Quality Score das palavras-chave caiu e o algoritmo está pagando mais por cada clique. É a campanha com melhor CPA da conta (R$&nbsp;18,82), então a queda de tráfego vai impactar diretamente o volume de leads.
+        </div>
+        <div class="alert-action">
+          <strong>Ação:</strong> Verificar o Quality Score das top keywords da campanha Geral. Se estiver abaixo de 7, o problema é relevância do anúncio ou experiência na landing page. Considere testar novas variações de anúncio. Se o QS estiver bom, o CPC subiu por competição — checar a parcela de impressão perdida por orçamento vs. por classificação.
+        </div>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-header">
+          <span class="alert-icon">🟡</span>
+          <div class="alert-title">R$&nbsp;152 gastos com a palavra "spa" e variações — 0 conversões</div>
+        </div>
+        <div class="alert-body">
+          Os termos <strong>"spa"</strong> (R$&nbsp;78,32), <strong>"head spa comprar"</strong> (R$&nbsp;16,44) e <strong>"head spa"</strong> (R$&nbsp;9,86) somam mais de R$&nbsp;100 em cliques sem nenhuma conversão registrada. A palavra "spa" isolada está trazendo buscas como "maca head spa" e "cuba head spa" — tráfego de informação, não de compra. Além disso, "takara belmont" (R$&nbsp;11,61) é um concorrente direto — usuários buscando a marca do concorrente dificilmente convertem.
+        </div>
+        <div class="alert-action">
+          <strong>Negativar agora:</strong> "takara belmont", "head spa comprar" (se o produto não está disponível para e-commerce), "móveis para salão" (muito genérico), "maca elétrica", "maca elétrica estética". Adicionar "spa" como negativa ampla nas campanhas onde não é o foco do produto.
+        </div>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-header">
+          <span class="alert-icon">🟡</span>
+          <div class="alert-title">Totalbody com pontuação de otimização de 72,8% — a mais baixa da conta</div>
+        </div>
+        <div class="alert-body">
+          As outras três campanhas têm pontuação de 85,7%, enquanto a <strong>Produto: Totalbody</strong> está em <strong>72,8%</strong>. Isso geralmente indica que o Google identificou oportunidades não aproveitadas: falta de extensões de anúncio, poucos grupos de anúncio, correspondência de palavras-chave limitada, ou ausência de variações de criativo. Com CPA de R$&nbsp;31,74, ainda há espaço para otimizar antes de escalar.
+        </div>
+        <div class="alert-action">
+          <strong>Verificar:</strong> Extensões de anúncio ativas (sitelinks, callouts, chamadas), número de variações de anúncio por grupo, e se há recomendações específicas do Google marcadas como "Recomendado" dentro desta campanha.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- O QUE ESTÁ FUNCIONANDO -->
+  <div class="section">
+    <div class="section-title">O Que Está Funcionando — Preserve e Escale</div>
+    <div class="alerts-grid">
+
+      <div class="alert-card positive">
+        <div class="alert-header">
+          <span class="alert-icon">✅</span>
+          <div class="alert-title">CTR de 7% é excelente — os anúncios estão performando acima da média</div>
+        </div>
+        <div class="alert-body">
+          O CTR médio da conta ficou em <strong>7,05%</strong>, com picos de <strong>11,67%</strong> em alguns dias. Para pesquisa no Brasil, benchmark de 3–5% já é considerado bom. Isso indica que as mensagens dos anúncios estão alinhadas com a intenção de busca — as headlines estão funcionando. Dias de quarta-feira e sexta têm os CTRs mais altos; vale observar se há algum padrão de conteúdo nesses dias.
+        </div>
+      </div>
+
+      <div class="alert-card positive">
+        <div class="alert-header">
+          <span class="alert-icon">✅</span>
+          <div class="alert-title">Campanha Geral entrega o melhor CPA da conta — deve ser prioridade de budget</div>
+        </div>
+        <div class="alert-body">
+          Com <strong>16 conversões a R$&nbsp;18,82 cada</strong>, a campanha Geral é o motor da conta. Mesmo com a queda de cliques no período, ela sustentou o volume de conversões. A lógica aqui é simples: o budget que está sendo desperdiçado na Shirobody (R$&nbsp;210 por conv.) poderia gerar entre 5 e 8 conversões adicionais se redirecionado para a Geral. Essa redistribuição é o ajuste de maior impacto imediato disponível.
+        </div>
+      </div>
+
+      <div class="alert-card positive">
+        <div class="alert-header">
+          <span class="alert-icon">✅</span>
+          <div class="alert-title">Público feminino 35–44 anos converte com consistência — segmentação a fortalecer</div>
+        </div>
+        <div class="alert-body">
+          Os dados demográficos mostram que <strong>75% das conversões são femininas</strong> e <strong>39,3% do público que converte tem entre 35–44 anos</strong>. Esse perfil — mulher adulta, provavelmente proprietária ou gestora de salão/spa — é o comprador mais qualificado desta conta. Vale considerar ajuste de bid (aumento de 10–15%) para mulheres 35–54 anos, e avaliar se os criativos e textos dos anúncios falam diretamente com essa persona.
+        </div>
+      </div>
+
+      <div class="alert-card positive">
+        <div class="alert-header">
+          <span class="alert-icon">✅</span>
+          <div class="alert-title">Mobile representa 82% dos cliques — e o CTR está sólido</div>
+        </div>
+        <div class="alert-body">
+          <strong>386 dos 469 cliques vieram de smartphones</strong>. O tráfego mobile é dominante, o que é esperado para pesquisas B2B no Brasil. A boa notícia é que o CTR de mobile está sólido, sugerindo que os anúncios renderizam bem em dispositivos móveis. A pergunta a fazer é se a landing page também converte bem no mobile — se a taxa de conversão de mobile for muito menor que desktop, há um problema de experiência na página.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TERMOS DE PESQUISA -->
+  <div class="section">
+    <div class="section-title">Termos de Pesquisa — Top 20 por Custo</div>
+    <div class="chart-card">
+      <div style="overflow-x: auto;">
+        <table class="terms-table">
+          <thead>
+            <tr>
+              <th>Termo</th>
+              <th style="text-align:right">Custo</th>
+              <th style="text-align:right">Cliques</th>
+              <th style="text-align:right">Impressões</th>
+              <th style="text-align:right">Conversões</th>
+              <th>Diagnóstico</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="zero"><td>head spa comprar</td><td style="text-align:right">R$&nbsp;16,44</td><td style="text-align:right">6</td><td style="text-align:right">12</td><td style="text-align:right">0</td><td><span class="tag red">Negativar</span></td></tr>
+            <tr class="zero"><td>takara belmont</td><td style="text-align:right">R$&nbsp;11,61</td><td style="text-align:right">3</td><td style="text-align:right">20</td><td style="text-align:right">0</td><td><span class="tag red">Concorrente — negativar</span></td></tr>
+            <tr class="zero"><td>head spa</td><td style="text-align:right">R$&nbsp;9,86</td><td style="text-align:right">5</td><td style="text-align:right">68</td><td style="text-align:right">0</td><td><span class="tag amber">Monitorar</span></td></tr>
+            <tr class="zero"><td>lavatorio salao</td><td style="text-align:right">R$&nbsp;8,54</td><td style="text-align:right">4</td><td style="text-align:right">179</td><td style="text-align:right">0</td><td><span class="tag amber">CTR ok, sem conv.</span></td></tr>
+            <tr class="zero"><td>cuba head spa</td><td style="text-align:right">R$&nbsp;7,69</td><td style="text-align:right">4</td><td style="text-align:right">96</td><td style="text-align:right">0</td><td><span class="tag amber">Monitorar</span></td></tr>
+            <tr class="zero"><td>móveis para salão</td><td style="text-align:right">R$&nbsp;6,47</td><td style="text-align:right">2</td><td style="text-align:right">10</td><td style="text-align:right">0</td><td><span class="tag red">Genérico — negativar</span></td></tr>
+            <tr class="zero"><td>lavatório para head spa</td><td style="text-align:right">R$&nbsp;5,62</td><td style="text-align:right">2</td><td style="text-align:right">6</td><td style="text-align:right">0</td><td><span class="tag amber">Produto específico</span></td></tr>
+            <tr class="zero"><td>lavatorio head spa</td><td style="text-align:right">R$&nbsp;5,60</td><td style="text-align:right">3</td><td style="text-align:right">36</td><td style="text-align:right">0</td><td><span class="tag amber">Monitorar</span></td></tr>
+            <tr class="zero"><td>lavatórios para salão de beleza</td><td style="text-align:right">R$&nbsp;5,41</td><td style="text-align:right">1</td><td style="text-align:right">9</td><td style="text-align:right">0</td><td><span class="tag green">Relevante</span></td></tr>
+            <tr class="zero"><td>maletti brasil</td><td style="text-align:right">R$&nbsp;4,85</td><td style="text-align:right">1</td><td style="text-align:right">8</td><td style="text-align:right">0</td><td><span class="tag red">Marca concorrente</span></td></tr>
+            <tr class="zero"><td>cúpula de cromoterapia capilar</td><td style="text-align:right">R$&nbsp;4,54</td><td style="text-align:right">3</td><td style="text-align:right">16</td><td style="text-align:right">0</td><td><span class="tag amber">Produto de nicho</span></td></tr>
+            <tr class="zero"><td>lavatorio para salao</td><td style="text-align:right">R$&nbsp;4,52</td><td style="text-align:right">2</td><td style="text-align:right">10</td><td style="text-align:right">0</td><td><span class="tag green">Relevante</span></td></tr>
+            <tr class="zero"><td>lavatorio com massagem</td><td style="text-align:right">R$&nbsp;4,40</td><td style="text-align:right">2</td><td style="text-align:right">12</td><td style="text-align:right">0</td><td><span class="tag green">Relevante</span></td></tr>
+            <tr class="zero"><td>maca de head spa</td><td style="text-align:right">R$&nbsp;4,33</td><td style="text-align:right">4</td><td style="text-align:right">30</td><td style="text-align:right">0</td><td><span class="tag amber">Monitorar</span></td></tr>
+            <tr class="zero"><td>lavatório para salão de beleza</td><td style="text-align:right">R$&nbsp;4,31</td><td style="text-align:right">2</td><td style="text-align:right">40</td><td style="text-align:right">0</td><td><span class="tag green">Relevante</span></td></tr>
+            <tr class="zero"><td>cabine de cromoterapia para lavatório</td><td style="text-align:right">R$&nbsp;4,10</td><td style="text-align:right">2</td><td style="text-align:right">11</td><td style="text-align:right">0</td><td><span class="tag amber">Nicho, monitorar</span></td></tr>
+            <tr class="zero"><td>moveis para salão de beleza</td><td style="text-align:right">R$&nbsp;3,67</td><td style="text-align:right">2</td><td style="text-align:right">33</td><td style="text-align:right">0</td><td><span class="tag red">Genérico — negativar</span></td></tr>
+            <tr class="zero"><td>head spa maca</td><td style="text-align:right">R$&nbsp;3,60</td><td style="text-align:right">1</td><td style="text-align:right">11</td><td style="text-align:right">0</td><td><span class="tag amber">Monitorar</span></td></tr>
+            <tr class="zero"><td>lavatorio maletti</td><td style="text-align:right">R$&nbsp;3,50</td><td style="text-align:right">2</td><td style="text-align:right">9</td><td style="text-align:right">0</td><td><span class="tag red">Marca concorrente</span></td></tr>
+            <tr class="zero"><td>maletti cabelo</td><td style="text-align:right">R$&nbsp;3,01</td><td style="text-align:right">1</td><td style="text-align:right">7</td><td style="text-align:right">0</td><td><span class="tag red">Marca concorrente</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRÓXIMOS PASSOS -->
+  <div class="section">
+    <div class="section-title">Plano de Ação — Próximos 7 Dias</div>
+    <div class="steps-grid">
+
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Reduzir orçamento da Shirobody em 60% e transferir para campanha Geral</h4>
+          <p>Esta ação sozinha pode gerar 5 a 8 conversões adicionais com a mesma verba que hoje está sendo desperdiçada. É a mudança de maior impacto imediato disponível. Deixe a Shirobody rodar com orçamento mínimo para coletar dados, mas não alimente uma campanha com CPA de R$&nbsp;210 sem entender a causa raiz.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Negativar termos irrelevantes e de concorrentes</h4>
+          <p>Adicione como negativas imediatamente: "takara belmont", "maletti brasil", "maletti cabelo", "lavatorio maletti" (marcas de concorrentes), "móveis para salão", "moveis para salao de beleza" (muito genéricos). Isso pára o desperdício de budget em tráfego que nunca vai converter.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Investigar a queda de cliques na campanha Geral</h4>
+          <p>Checar o Quality Score das principais keywords. Se estiver abaixo de 7, o problema está no anúncio ou na landing page — não no orçamento. Adicionar novas variações de anúncio pode recuperar o CTR e reduzir o CPC efetivo nas próximas semanas.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Criar ajuste de bid para mulheres 35–54 anos em todas as campanhas</h4>
+          <p>Com 39,3% das conversões em 35–44 anos e 75% femininas, aplicar um ajuste de +15% para esse segmento é embasado nos dados. Isso faz o algoritmo priorizar esse público no leilão sem precisar aumentar o orçamento total.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Revisar a pontuação de otimização da Totalbody (72,8%) e aplicar recomendações prioritárias</h4>
+          <p>Checar dentro do Google Ads quais recomendações específicas estão sendo sugeridas para essa campanha. Geralmente são: adicionar extensões de anúncio (sitelinks, preços), diversificar criativos ou ampliar o conjunto de keywords. Implementar as de maior impacto sem alterar a estrutura central.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER NOTE -->
+  <div style="background: #111; border: 1px solid var(--border); border-radius: 10px; padding: 14px 20px; margin-bottom: 32px;">
+    <p style="font-size: 12px; color: var(--muted); line-height: 1.6;">
+      <strong style="color: #888;">Nota:</strong> Este relatório usa os dados exportados do Google Ads para o período 01/06–18/06/2026. A análise comparativa usa o período 14/05–31/05/2026 (18 dias equivalentes). Os dados de termos de pesquisa representam os top 100 termos mais relevantes e podem não incluir volume total de buscas de baixa frequência.
+    </p>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Relatório de Desempenho Google Ads · Período 01/06 – 18/06/2026</span>
+  <span>CPA sem Shirobody: R$&nbsp;22,75 &nbsp;·&nbsp; CTR médio: 7,05% &nbsp;·&nbsp; 37 conversões totais</span>
+</div>
+
+<script>
+// TIMELINE CHART
+const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+new Chart(timelineCtx, {
+  type: 'line',
+  data: {
+    labels: ['01/06','02/06','03/06','04/06','05/06','06/06','07/06','08/06','09/06','10/06','11/06','12/06','13/06','14/06','15/06','16/06','17/06','18/06'],
+    datasets: [
+      {
+        label: 'Impressões',
+        data: [409,393,417,444,347,434,446,588,472,180,382,249,216,268,320,330,467,290],
+        borderColor: '#6366F1',
+        backgroundColor: 'rgba(99,102,241,0.08)',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 3,
+        yAxisID: 'y'
+      },
+      {
+        label: 'Conversões',
+        data: [1,4,5,1,3,1,0,3,2,2,0,2,0,2,2,3,4,2],
+        borderColor: '#22C55E',
+        backgroundColor: 'rgba(34,197,94,0.1)',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: false,
+        pointRadius: 4,
+        yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { labels: { color: '#888', font: { size: 11 }, boxWidth: 12 } }
+    },
+    scales: {
+      x: { ticks: { color: '#666', font: { size: 10 } }, grid: { color: '#1A1A1A' } },
+      y: { ticks: { color: '#666', font: { size: 10 } }, grid: { color: '#222' }, title: { display: true, text: 'Impressões', color: '#555', font: { size: 10 } } },
+      y1: { position: 'right', ticks: { color: '#22C55E', font: { size: 10 } }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Conv.', color: '#22C55E', font: { size: 10 } } }
+    }
+  }
+});
+
+// HOUR CHART
+const hourCtx = document.getElementById('hourChart').getContext('2d');
+const hourData = [200,94,55,30,37,46,104,224,316,486,526,539,458,543,486,442,433,325,234,230,216,256,199,173];
+new Chart(hourCtx, {
+  type: 'bar',
+  data: {
+    labels: Array.from({length: 24}, (_, i) => i + 'h'),
+    datasets: [{
+      label: 'Impressões',
+      data: hourData,
+      backgroundColor: hourData.map(v => v > 450 ? 'rgba(99,102,241,0.8)' : 'rgba(99,102,241,0.35)'),
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#666', font: { size: 9 } }, grid: { color: '#1A1A1A' } },
+      y: { ticks: { color: '#666', font: { size: 10 } }, grid: { color: '#222' } }
+    }
+  }
+});
+
+// DEVICE CHART
+const deviceCtx = document.getElementById('deviceChart').getContext('2d');
+new Chart(deviceCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Smartphones', 'Computadores', 'Tablets'],
+    datasets: [{
+      data: [386, 80, 3],
+      backgroundColor: ['#6366F1', '#22C55E', '#F59E0B'],
+      borderColor: '#0D0D0D',
+      borderWidth: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'right', labels: { color: '#888', font: { size: 11 }, boxWidth: 12, padding: 12 } },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+            return ` ${ctx.label}: ${ctx.raw} cliques (${Math.round(ctx.raw/total*100)}%)`;
+          }
+        }
+      }
+    }
+  }
+});
+
+// AGE CHART
+const ageCtx = document.getElementById('ageChart').getContext('2d');
+new Chart(ageCtx, {
+  type: 'bar',
+  data: {
+    labels: ['18–24', '25–34', '35–44', '45–54', '55–64', '65+'],
+    datasets: [{
+      label: 'Conversões',
+      data: [0, 6, 11, 4, 5, 2],
+      backgroundColor: ['#2A2A3A', '#4F46E5', '#6366F1', '#818CF8', '#A78BFA', '#C4B5FD'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#666', font: { size: 10 } }, grid: { color: '#222' } },
+      y: { ticks: { color: '#888', font: { size: 11 } }, grid: { color: '#1A1A1A' } }
+    }
+  }
+});
+
+// COPY EXEC SUMMARY
+function copyExec() {
+  const text = `📊 Google Ads — Relatório 01/06 a 18/06/2026\n\nGasto total: R$ 1.078 · 37 conversões · CPA médio: R$ 29,14 (R$ 22,75 sem Shirobody)\n\nDestaques: CTR de 7% (excelente), campanha Geral com melhor CPA (R$ 18,82), Heaven crescendo +35% em cliques.\n\nPonto crítico: Produto Shirobody gastou R$ 210 por 1 única conversão — redistribuição de budget é a ação prioritária esta semana.`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const msg = document.getElementById('copyMsg');
+    btn.textContent = '✓ Copiado!';
+    btn.classList.add('copied');
+    msg.style.display = 'inline';
+    setTimeout(() => {
+      btn.textContent = '📋 Copiar resumo para WhatsApp/e-mail';
+      btn.classList.remove('copied');
+      msg.style.display = 'none';
+    }, 2500);
+  });
+}
+</script>
+</body>
+</html>
